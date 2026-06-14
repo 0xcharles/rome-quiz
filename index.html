@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rome — Quiz de révision 6ème</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --indigo: #4f46e5;
+  --indigo-hover: #4338ca;
+  --indigo-light: #eef2ff;
+  --indigo-glow: rgba(79,70,229,0.3);
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --muted: #6b7280;
+  --border: #e8e8ee;
+  --green-bg: #ecfdf5;
+  --green-border: #a7f3d0;
+  --green-text: #065f46;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --red-text: #991b1b;
+  --gold: #f59e0b;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 40px 36px 36px;
+  max-width: 640px;
+  width: 100%;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06), 0 8px 40px rgba(0,0,0,0.04);
+  transition: all 0.3s ease;
+  position: relative;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--indigo-light);
+  color: var(--indigo);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 40px;
+  margin-bottom: 20px;
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  background: var(--indigo);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 20px;
+  min-height: 3em;
+}
+.progress-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.progress-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--indigo), #7c73f0);
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.stats {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.stat strong { color: var(--text); font-weight: 600; }
+.stat-gold strong { color: var(--gold); }
+.difficulty-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.diff-1 { background: #dcfce7; color: #166534; }
+.diff-2 { background: #fef9c3; color: #854d0e; }
+.diff-3 { background: #ffe4e6; color: #9f1239; }
+.diff-4 { background: #ede9fe; color: #5b21b6; }
+textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  background: #fafafa;
+  color: var(--text);
+  resize: vertical;
+  min-height: 90px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(79,70,229,0.08); }
+.btn-group { display: flex; gap: 10px; margin-top: 14px; }
+.btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-submit { background: var(--indigo); color: white; }
+.btn-submit:hover:not(:disabled) { background: var(--indigo-hover); transform: translateY(-1px); box-shadow: 0 4px 12px var(--indigo-glow); }
+.btn-next { background: var(--indigo); color: white; display: none; }
+.btn-next:hover { background: var(--indigo-hover); transform: translateY(-1px); }
+.btn-skip { background: #f3f4f6; color: var(--muted); }
+.btn-skip:hover:not(:disabled) { background: #e5e7eb; color: var(--text); }
+.feedback {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  display: none;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.feedback.correct { display: block; background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green-text); }
+.feedback.incorrect { display: block; background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-text); }
+.feedback .answer-reveal { margin-top: 6px; font-weight: 400; opacity: 0.85; }
+
+/* End screen */
+.end-screen { display: none; text-align: center; }
+.end-screen h2 { font-size: 28px; margin-bottom: 8px; }
+.end-screen .big-score { font-size: 56px; font-weight: 700; color: var(--indigo); margin: 16px 0 4px; }
+.end-screen .sub-score { font-size: 16px; color: var(--muted); margin-bottom: 20px; }
+.end-screen .stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.end-screen .stat-card {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 16px;
+}
+.end-screen .stat-card .num { font-size: 24px; font-weight: 700; color: var(--text); }
+.end-screen .stat-card .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.end-screen .grade { font-size: 18px; font-weight: 600; margin: 12px 0; }
+.grade-a { color: #059669; }
+.grade-b { color: var(--indigo); }
+.grade-c { color: var(--gold); }
+.grade-d { color: var(--red-text); }
+.restart-btn {
+  background: var(--indigo);
+  color: white;
+  border: none;
+  padding: 16px 40px;
+  border-radius: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.restart-btn:hover { background: var(--indigo-hover); transform: translateY(-1px); box-shadow: 0 4px 12px var(--indigo-glow); }
+
+.footer-text { text-align: center; margin-top: 20px; font-size: 12px; color: #9ca3af; }
+
+/* Check mark animation */
+.check-mark { font-size: 28px; }
+.cross-mark { font-size: 28px; }
+
+/* Responsive */
+@media (max-width: 500px) {
+  .card { padding: 28px 20px; }
+  h2 { font-size: 17px; }
+  .stats { gap: 12px; }
+  .stat { font-size: 12px; }
+  .end-screen .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <!-- Quiz mode -->
+  <div id="quizMode">
+    <span class="badge"><span class="badge-dot"></span><span id="badgeText">Question 1 sur 50</span></span>
+    <h2 id="questionText">Chargement...</h2>
+    <div class="progress-track">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">0 / 50</span>
+    </div>
+    <div class="stats">
+      <span class="stat">🎯 Score: <strong id="scoreText">0</strong></span>
+      <span class="stat">✅ Bonnes: <strong id="correctText">0</strong></span>
+      <span class="stat">❌ Fausses: <strong id="wrongText">0</strong></span>
+      <span id="difficultyTag" class="difficulty-tag diff-1">Facile</span>
+    </div>
+    <textarea id="answerInput" placeholder="Écris ta réponse ici…" rows="3"></textarea>
+    <div class="btn-group">
+      <button class="btn btn-submit" id="submitBtn">Valider</button>
+      <button class="btn btn-skip" id="skipBtn">Passer →</button>
+      <button class="btn btn-next" id="nextBtn">Question suivante →</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- End screen -->
+  <div class="end-screen" id="endScreen">
+    <div>🏆</div>
+    <h2>Quiz terminé !</h2>
+    <div class="big-score" id="finalScore">0</div>
+    <div class="sub-score" id="finalScoreSub">sur 110 points</div>
+    <div class="grade" id="gradeText">Bravo !</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="num" id="finalCorrect">0</div>
+        <div class="label">Bonnes réponses</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="finalWrong">0</div>
+        <div class="label">Fausses réponses</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="finalSkipped">0</div>
+        <div class="label">Questions passées</div>
+      </div>
+    </div>
+    <button class="restart-btn" id="restartBtn">🔄 Recommencer le quiz</button>
+  </div>
+
+  <div class="footer-text">Rome — Quiz de révision 6ème</div>
+</div>
+
+<script>
+// ===== DATA : 50 questions =====
+const LEVELS = ['', 'Facile', 'Moyen', 'Difficile', 'Synthèse'];
+const POINTS = [0, 1, 2, 3, 4];
+
+const questions = [
+  // NIVEAU 1 - FACILE (1 pt each)
+  { q: "Selon la légende, en quelle année Rome a-t-elle été fondée ?", a: "753 avant J.-C.", k: ["753", "avant j-c", "av jc", "753 av"], l: 1 },
+  { q: "Par qui la ville de Rome a-t-elle été fondée selon la légende ?", a: "Par Romulus.", k: ["romulus"], l: 1 },
+  { q: "Qui est le frère jumeau de Romulus ?", a: "Remus.", k: ["remus"], l: 1 },
+  { q: "Qui est le père de Romulus et Remus dans la légende ?", a: "Le dieu Mars.", k: ["mars", "dieu mars"], l: 1 },
+  { q: "Quel animal a sauvé et nourri Romulus et Remus ?", a: "Une louve.", k: ["louve"], l: 1 },
+  { q: "Sur quelle colline Romulus a-t-il fondé Rome ?", a: "Le Palatin.", k: ["palatin"], l: 1 },
+  { q: "Rome se situe près de l'embouchure de quel fleuve ?", a: "Le Tibre.", k: ["tibre"], l: 1 },
+  { q: "Combien de collines entourent la ville de Rome ?", a: "Sept collines.", k: ["sept", "7"], l: 1 },
+  { q: "Comment s'appelle la place principale, le cœur de la ville de Rome ?", a: "Le forum.", k: ["forum"], l: 1 },
+  { q: "Qui sont les deux écrivains qui ont raconté la légende de la fondation de Rome ?", a: "Virgile et Tite-Live.", k: ["virgile", "tite-live", "tite live"], l: 1 },
+  { q: "Quel héros troyen est l'ancêtre de Romulus selon la légende ?", a: "Énée.", k: ["énée", "enee", "ene"], l: 1 },
+  { q: "Quel roi a jeté Romulus et Remus dans le Tibre ?", a: "Le roi étrusque Amulius.", k: ["amulius"], l: 1 },
+  { q: "En quelle année commence la République romaine ?", a: "509 avant J.-C.", k: ["509", "avant j-c", "av jc"], l: 1 },
+  { q: "Quel peuple du Nord de l'Italie a fondé la ville de Rome vers 600 avant J.-C. ?", a: "Les Étrusques.", k: ["étrusques", "etrusques"], l: 1 },
+  { q: "Quel est le symbole de Rome ?", a: "La louve.", k: ["louve"], l: 1 },
+
+  // NIVEAU 2 - MOYEN (2 pts each)
+  { q: "Qu'a vu Romulus pour considérer qu'il avait le droit de fonder Rome ?", a: "Il a vu le double de vautours (12 vautours).", k: ["vautour", "12", "douze"], l: 2 },
+  { q: "Qu'est-il arrivé à Remus lors de la fondation de Rome ?", a: "Romulus l'a tué lors d'une bagarre.", k: ["tué", "tue", "mort", "remus est mort"], l: 2 },
+  { q: "Pourquoi le meurtre de Remus est-il important dans le récit fondateur ?", a: "Cela montre que dès l'origine, Rome est fondée dans la violence, ce qui justifie les conquêtes.", k: ["violence", "justifie"], l: 2 },
+  { q: "Quel est le nom complet de l'œuvre de Tite-Live ?", a: "Histoire romaine (Ab urbe condita).", k: ["histoire romaine", "ab urbe condita"], l: 2 },
+  { q: "De quel siècle date le texte de Tite-Live sur la fondation de Rome ?", a: "Du Ier siècle avant J.-C.", k: ["ier siècle", "1er siècle", "premier siècle", "1er siecle", "avant j-c"], l: 2 },
+  { q: "Quelle colline Remus avait-il choisie pour fonder sa ville ?", a: "L'Aventin.", k: ["aventin"], l: 2 },
+  { q: "Que prouve l'archéologie sur la fondation de Rome ?", a: "Un regroupement de villages sur le Palatin entouré d'un mur au VIIIe siècle.", k: ["mur", "enceinte", "palatin", "viiie", "8e", "village"], l: 2 },
+  { q: "Pendant quelle période les Romains ont-ils conquis un immense empire autour de la Méditerranée ?", a: "Pendant la République (509 à 27 av. J.-C.).", k: ["république", "republique"], l: 2 },
+  { q: "Quels sont les noms des sept collines de Rome ?", a: "Quirinal, Viminal, Esquilin, Caelius, Aventin, Palatin, Capitole.", k: ["quirinal", "viminal", "esquilin", "caelius", "aventin", "palatin", "capitole"], l: 2 },
+  { q: "Au pied de quelles collines se trouve le forum ?", a: "Au pied du Palatin et du Capitole.", k: ["palatin", "capitole"], l: 2 },
+  { q: "Qui dirigeait Rome au VIe siècle avant J.-C. ?", a: "Les rois étrusques.", k: ["étrusques", "etrusques", "roi"], l: 2 },
+  { q: "Que se passe-t-il en 509 avant J.-C. ?", a: "Rome devient indépendante des rois étrusques : début de la République.", k: ["509", "république", "republique", "indépendante", "independante"], l: 2 },
+  { q: "Quels peuples vivaient en Italie vers 600 avant J.-C. ?", a: "Sabins, Samnites, Carthaginois, Latins, Sicules, Grecs.", k: ["sabins", "samnites", "carthaginois", "latins", "sicules", "grecs"], l: 2 },
+  { q: "Comment appelle-t-on l'installation des Grecs en dehors de la Grèce continentale ?", a: "La colonisation.", k: ["colonisation"], l: 2 },
+  { q: "Quel peuple dominait l'Italie du Nord et centrale au VIIe siècle avant J.-C. ?", a: "Les Étrusques.", k: ["étrusques", "etrusques"], l: 2 },
+
+  // NIVEAU 3 - DIFFICILE (3 pts each)
+  { q: "Quel est le nom du fleuve près duquel les jumeaux ont été abandonnés ?", a: "Le Tibre.", k: ["tibre"], l: 3 },
+  { q: "Où les jumeaux ont-ils échoué après avoir été jetés dans le Tibre ?", a: "Au pied du Palatin.", k: ["palatin"], l: 3 },
+  { q: "De quand date la statue de la louve, symbole de Rome ?", a: "Du Ve siècle avant J.-C.", k: ["ve siècle", "5e siècle", "cinquième siècle", "ve siecle", "veme"], l: 3 },
+  { q: "Pourquoi les Romains voulaient-ils se rattacher au héros troyen Énée ?", a: "Pour se rattacher au passé mythique de la Grèce (l'Iliade).", k: ["grec", "iliade", "mythique", "troie"], l: 3 },
+  { q: "Quelles sont les deux sources qui nous permettent de connaître la fondation de Rome ?", a: "Les récits de la tradition (textes) et les traces archéologiques (fouilles).", k: ["tradition", "texte", "archéologie", "archéologique", "fouille"], l: 3 },
+  { q: "Qu'a découvert l'archéologie sur le mont Palatin datant du VIIIe siècle ?", a: "Des cabanes et les traces d'un mur d'enceinte.", k: ["cabane", "mur", "enceinte"], l: 3 },
+  { q: "Pourquoi 753 avant J.-C. pourrait correspondre à la naissance de Rome selon l'archéologie ?", a: "Un mur d'enceinte du VIIIe siècle prouve qu'une cité existait sur le Palatin.", k: ["mur", "enceinte", "viiie", "8e", "cité", "cite", "palatin"], l: 3 },
+  { q: "Que dit l'archéologie sur l'homme appelé Romulus ?", a: "Rien ne prouve que la fondation ait été l'œuvre d'un homme appelé Romulus.", k: ["rien", "prouve", "romulus", "pas"], l: 3 },
+  { q: "Quelle est la différence entre le mythe et l'histoire pour la fondation de Rome ?", a: "Le mythe est un récit légendaire ; l'histoire s'appuie sur des preuves archéologiques.", k: ["mythe", "légendaire", "legende", "histoire", "archéologie", "preuve", "archeologie"], l: 3 },
+  { q: "Selon une légende locale, quelle ville française aurait été fondée par les descendants de Remus ?", a: "Reims (la ville sœur de Rome).", k: ["reims"], l: 3 },
+  { q: "Sur quelles mers la civilisation romaine s'est-elle développée ?", a: "La mer Tyrrhénienne et la mer Méditerranée.", k: ["tyrrhénienne", "tyrrhenienne", "méditerranée", "mediterranee"], l: 3 },
+  { q: "À quelle époque Rome est-elle représentée sur la carte du cours ?", a: "Au VIe siècle avant J.-C. (sous les rois étrusques).", k: ["vie", "6e", "sixième", "étrusques", "etrusques"], l: 3 },
+  { q: "Qu'est-ce que le forum pour les Romains ?", a: "La place principale, le cœur de la ville (vie politique, religieuse et commerciale).", k: ["place", "principal", "cœur", "coeur", "politique"], l: 3 },
+  { q: "Quel événement marque la fin de la période royale à Rome ?", a: "L'indépendance de Rome vis-à-vis des rois étrusques en 509 av. J.-C.", k: ["509", "indépendance", "independance", "roi", "étrusques", "etrusques"], l: 3 },
+  { q: "Quand se termine la République romaine ?", a: "En 27 avant J.-C.", k: ["27", "avant j-c"], l: 3 },
+
+  // NIVEAU 4 - SYNTHÈSE (4 pts each)
+  { q: "Explique comment le mythe de Romulus et Remus justifie la violence des conquêtes romaines.", a: "Dès l'origine, Rome naît dans la violence (Romulus tue son frère). Cela légitime les guerres de conquête de l'empire.", k: ["violence", "romulus", "remus", "tue", "justifie", "conquête", "conquete"], l: 4 },
+  { q: "Compare ce que dit la légende et ce que dit l'archéologie sur la fondation de Rome.", a: "La légende : Romulus fonde Rome en 753 av. J.-C. L'archéologie : un village fortifié au VIIIe s., mais rien ne prouve l'existence de Romulus. Ce sont les Étrusques qui ont vraiment fondé la ville vers 600 av. J.-C.", k: ["légende", "legende", "romulus", "753", "archéologie", "archeologie", "étrusques", "etrusques"], l: 4 },
+  { q: "Pourquoi peut-on dire que Rome est au carrefour d'influences grecques et étrusques ?", a: "Influence grecque : descendance d'Énée (Iliade). Influence étrusque : les Étrusques ont fondé la ville et furent les premiers rois de Rome.", k: ["grec", "énée", "enee", "iliade", "étrusques", "etrusques"], l: 4 },
+  { q: "Quel rôle joue le Tibre dans la légende et dans l'histoire de Rome ?", a: "Légende : les jumeaux y sont jetés puis échouent au Palatin. Histoire : le Tibre permet le commerce et relie Rome à la mer Méditerranée.", k: ["tibre", "légende", "jumeaux", "commerce", "mer"], l: 4 },
+  { q: "Qu'est-ce que la République romaine et quand commence-t-elle ?", a: "La République est le régime politique qui remplace la royauté étrusque. Elle commence en 509 av. J.-C. et dure jusqu'en 27 av. J.-C.", k: ["république", "republique", "régime", "regime", "politique", "509", "roi", "étrusque", "etrusque"], l: 4 }
+];
+
+// ===== STATE =====
+let state = {
+  current: 0,
+  score: 0,
+  correct: 0,
+  wrong: 0,
+  skipped: 0,
+  answered: false,
+  total: questions.length,
+  maxScore: 110
+};
+
+// ===== DOM REFS =====
+const $ = id => document.getElementById(id);
+const badgeText = $('badgeText');
+const questionText = $('questionText');
+const progressFill = $('progressFill');
+const progressLabel = $('progressLabel');
+const scoreText = $('scoreText');
+const correctText = $('correctText');
+const wrongText = $('wrongText');
+const difficultyTag = $('difficultyTag');
+const answerInput = $('answerInput');
+const submitBtn = $('submitBtn');
+const skipBtn = $('skipBtn');
+const nextBtn = $('nextBtn');
+const feedback = $('feedback');
+const quizMode = $('quizMode');
+const endScreen = $('endScreen');
+
+// ===== HELPERS =====
+function normalize(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function checkAnswer(userAnswer, question) {
+  const ua = normalize(userAnswer);
+  // Count how many keywords match
+  let matches = 0;
+  for (const kw of question.k) {
+    if (ua.includes(normalize(kw))) matches++;
+  }
+  // Need at least 1 keyword match for levels 1-2, 2 for levels 3-4
+  const threshold = question.l >= 3 ? 2 : 1;
+  return matches >= threshold;
+}
+
+function diffName(level) {
+  return LEVELS[level] || 'Inconnu';
+}
+
+function diffClass(level) {
+  return 'diff-' + level;
+}
+
+function updateProgress() {
+  const pct = ((state.current) / state.total) * 100;
+  progressFill.style.width = Math.min(pct, 100) + '%';
+  progressLabel.textContent = `${state.current} / ${state.total}`;
+  badgeText.textContent = `Question ${state.current + 1} sur ${state.total}`;
+}
+
+function updateStats() {
+  scoreText.textContent = state.score;
+  correctText.textContent = state.correct;
+  wrongText.textContent = state.wrong;
+}
+
+function loadQuestion() {
+  if (state.current >= state.total) {
+    showEndScreen();
+    return;
+  }
+  const q = questions[state.current];
+  questionText.textContent = q.q;
+  difficultyTag.textContent = diffName(q.l);
+  difficultyTag.className = 'difficulty-tag ' + diffClass(q.l);
+  answerInput.value = '';
+  answerInput.disabled = false;
+  submitBtn.style.display = 'block';
+  skipBtn.style.display = 'block';
+  nextBtn.style.display = 'none';
+  feedback.className = 'feedback';
+  feedback.style.display = 'none';
+  submitBtn.disabled = false;
+  skipBtn.disabled = false;
+  state.answered = false;
+  updateProgress();
+  updateStats();
+  answerInput.focus();
+}
+
+function showEndScreen() {
+  quizMode.style.display = 'none';
+  endScreen.style.display = 'block';
+  $('finalScore').textContent = state.score;
+  $('finalCorrect').textContent = state.correct;
+  $('finalWrong').textContent = state.wrong;
+  $('finalSkipped').textContent = state.skipped;
+
+  const pct = Math.round((state.score / state.maxScore) * 100);
+  let grade, gradeClass;
+  if (pct >= 90) { grade = '🌟 Exceptionnel ! Félicitations !'; gradeClass = 'grade-a'; }
+  else if (pct >= 75) { grade = '👏 Très bien ! Bravo Claire !'; gradeClass = 'grade-b'; }
+  else if (pct >= 55) { grade = '👍 Pas mal ! Un peu de révision et c\'est parfait.'; gradeClass = 'grade-c'; }
+  else { grade = '💪 Continue à t\'entraîner, tu vas y arriver !'; gradeClass = 'grade-d'; }
+  $('gradeText').textContent = grade;
+  $('gradeText').className = 'grade ' + gradeClass;
+}
+
+function submitAnswer() {
+  if (state.answered) return;
+  const userAnswer = answerInput.value.trim();
+  if (!userAnswer) {
+    feedback.className = 'feedback incorrect';
+    feedback.innerHTML = '✏️ Écris d\'abord une réponse avant de valider !';
+    feedback.style.display = 'block';
+    return;
+  }
+
+  const q = questions[state.current];
+  const isCorrect = checkAnswer(userAnswer, q);
+  state.answered = true;
+  answerInput.disabled = true;
+  submitBtn.disabled = true;
+  skipBtn.disabled = true;
+
+  if (isCorrect) {
+    const pts = POINTS[q.l];
+    state.score += pts;
+    state.correct++;
+    feedback.className = 'feedback correct';
+    feedback.innerHTML = `<span class="check-mark">✅</span> Bonne réponse ! <strong>+${pts} pt${pts > 1 ? 's' : ''}</strong><div class="answer-reveal">${q.a}</div>`;
+  } else {
+    state.wrong++;
+    feedback.className = 'feedback incorrect';
+    feedback.innerHTML = `<span class="cross-mark">❌</span> Ce n'est pas la bonne réponse.<div class="answer-reveal">✅ La bonne réponse : <strong>${q.a}</strong></div>`;
+  }
+  feedback.style.display = 'block';
+  submitBtn.style.display = 'none';
+  skipBtn.style.display = 'none';
+  nextBtn.style.display = 'block';
+  updateStats();
+}
+
+function skipQuestion() {
+  if (state.answered) return;
+  const q = questions[state.current];
+  state.skipped++;
+  state.answered = true;
+  answerInput.disabled = true;
+  submitBtn.disabled = true;
+  skipBtn.disabled = true;
+
+  feedback.className = 'feedback incorrect';
+  feedback.innerHTML = `⏭️ Question passée.<div class="answer-reveal">✅ La réponse : <strong>${q.a}</strong></div>`;
+  feedback.style.display = 'block';
+  submitBtn.style.display = 'none';
+  skipBtn.style.display = 'none';
+  nextBtn.style.display = 'block';
+  updateStats();
+}
+
+function nextQuestion() {
+  state.current++;
+  loadQuestion();
+}
+
+function restartQuiz() {
+  state = {
+    current: 0,
+    score: 0,
+    correct: 0,
+    wrong: 0,
+    skipped: 0,
+    answered: false,
+    total: questions.length,
+    maxScore: 110
+  };
+  quizMode.style.display = 'block';
+  endScreen.style.display = 'none';
+  loadQuestion();
+}
+
+// ===== EVENTS =====
+submitBtn.addEventListener('click', submitAnswer);
+skipBtn.addEventListener('click', skipQuestion);
+nextBtn.addEventListener('click', nextQuestion);
+$('restartBtn').addEventListener('click', restartQuiz);
+
+answerInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (state.answered) nextQuestion();
+    else submitAnswer();
+  }
+});
+
+// ===== START =====
+loadQuestion();
+</script>
+</body>
+</html>
